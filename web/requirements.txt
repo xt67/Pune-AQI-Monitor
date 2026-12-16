@@ -1,0 +1,1 @@
+# Vercel API uses the Python standard library only. Keep research dependencies out of this build.

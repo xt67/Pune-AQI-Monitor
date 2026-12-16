@@ -154,3 +154,7 @@ kaggle.json
 
 # W&B
 wandb/
+
+!web/public/index.html
+.vercel/
+!web/lib/

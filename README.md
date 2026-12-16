@@ -1,34 +1,37 @@
-<h1 align="center">Pune Air Quality Sentinel</h1>
-<p align="center"><strong>Open-Meteo · Streamlit · FastAPI · Python 3.11</strong></p>
-<p align="center"><a href="https://xt67-pune-air-watch.streamlit.app/"><b>Check Pune’s outlook ↗</b></a></p>
+# Pune Air
 
-![Pune hourly outlook for Shivajinagar](https://github.com/user-attachments/assets/b3ec0d6b-3803-4451-9cbb-fc25c5c742e8)
+[Open the dashboard](https://pune-aqi-monitor.vercel.app) · [How the model works](web/lib/model.py)
 
-Choose a Pune location to compare hourly air quality, fine particles and weather over the next 12–72 hours. The dashboard checks for updates every 15 minutes while open.
+Compare regional air quality and weather across **18 locations in Pune district**. The production dashboard runs on Vercel with a Python API and a responsive browser interface. It uses the free, keyless Open-Meteo endpoints for non-commercial use.
 
-**How to read the numbers** · [Open-Meteo](https://open-meteo.com/) provides regional estimates on the US AQI scale. Nearby locations may share a grid cell. For local station readings, consult CPCB.
+- **Overview** shows Indian or US AQI, six pollutant trends and the current weather. Open the chart title to switch to particles, temperature, humidity, rain chance or wind. Select a 12–72 hour outlook and use the arrow keys or touch the chart for hourly values.
+- **Locations** compares Pune, Pimpri-Chinchwad, Chikhali, Chakan, Lonavala, Baramati and other areas. Select a marker or list entry to open its forecast.
+- **Hourly data** exports up to 97 timestamps to CSV, covering the previous 24 hours, the current hour and up to 72 future hours. Times are IST.
 
-## A quick tour of the forecast
+## What the numbers mean
 
-Start with **Shivajinagar** and a 24-hour window. Find the hour with the highest estimated AQI, then check what happens to fine particles and wind around that time. Switch locations while keeping the same time window for a fair comparison.
+[Open-Meteo air quality](https://open-meteo.com/en/docs/air-quality-api) draws on the [Copernicus Atmosphere Monitoring Service](https://atmosphere.copernicus.eu/) global model. The grid is roughly 45 km wide. Neighbouring locations may share values. Use [CPCB](https://airquality.cpcb.gov.in/AQI_India/) for official station readings. Weather comes from [Open-Meteo](https://open-meteo.com/en/docs). The map uses Leaflet and © OpenStreetMap contributors.
 
-| Dashboard field | What it means |
-| --- | --- |
-| US AQI | A dimensionless air quality index using the US scale. |
-| PM₂.₅ and PM₁₀ | Estimated particle concentrations in micrograms per cubic metre. |
-| Hourly outlook | A forecast that includes the current hour. |
-| Retrieval time | When the dashboard last received a response from the provider. |
+The India estimate interpolates [CPCB breakpoints](https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf) for PM₂.₅, PM₁₀, NO₂ and SO₂ over 24 hours, plus O₃ and CO over eight hours. It requires complete averaging windows, at least three pollutants and a particle species. It uses the highest sub-index. CO is converted to mg/m³. Lead and ammonia are excluded. The open-ended severe category is encoded as 401 and labelled 401+. US AQI comes from Open-Meteo. The displayed pollutant concentrations use the same averaging windows on both views.
 
-**Data gaps** · Missing provider values stay unavailable. Check the retrieval time and network connection if figures look stale.
+## Forecast and evaluation
 
-## Run locally
+The Python function trains 24 direct ridge regressions per scale on up to 28 days of archived estimates, predicting the change one to 24 hours ahead. Features include current AQI, recent changes, deviation from the daily mean and cyclic local time. The purple line shows ML predictions. The dashed green line shows the provider forecast. Only the provider extends beyond 24 hours.
+
+The six-hour backtest freezes weights before the holdout and compares up to 72 hourly predictions with a persistence baseline. Both scores are mean absolute error in AQI points. Labels are archived CAMS estimates. The test measures agreement with that series and cannot establish street-level accuracy. A missing hourly input can suppress ML output. The earlier ARIMA, LSTM and ST-GNN experiments remain in the repository for research.
+
+## Run and test
+
+Use Python 3.11 or later. The Vercel app needs only the standard library.
 
 ```sh
-python -m pip install -r requirements.txt
-python -m streamlit run app/streamlit_app.py
+cd web
+python -m unittest -v
+python dev.py
 ```
 
-Use **Python 3.11** and an internet connection for forecast data.
+Open http://localhost:8080. The offline tests cover breakpoints, missing data, units, time alignment and forecast leakage. Live operation requires internet access.
 
-[Detailed setup and technical notes](https://github.com/xt67/Pune-AQI-Monitor/blob/3ab0a05da47badfb367c237551d1563bcadae3c3/README.md)
+For Vercel, import this repository with **web** as the root directory, framework **Other** and production branch **master**. The public folder contains the UI and the Python function serves `/api/air?place=shivajinagar` or `/api/air?place=all`. No secrets are required. Requests are restricted to known locations. Responses are cached at the edge for up to 15 minutes, or 30 minutes for district comparisons, ending at the hour. Open tabs check every 15 minutes. The provider's global model generally updates twice daily. [Open-Meteo terms and limits](https://open-meteo.com/en/pricing) apply.
 
+The original Streamlit and FastAPI code is preserved separately under app/. Its Python dependencies and research checkpoints are outside the Vercel project.

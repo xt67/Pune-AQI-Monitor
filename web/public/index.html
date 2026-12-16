@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pune Air · District AQI and weather</title>
+<meta name="description" content="Explore regional air quality, pollutants, weather and hourly machine learning forecasts across Pune district.">
+<link rel="icon" href="/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" crossorigin href="https://fonts.gstatic.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700;750;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#overview"><img src="/mark.svg" alt="" width="37" height="37">Pune Air</a>
+<nav aria-label="Main">
+<a href="#overview"><i data-i="grid"></i>Overview</a>
+<a href="#locations"><i data-i="map"></i>Locations</a>
+<a href="#hourly"><i data-i="table"></i>Hourly data</a>
+</nav>
+<button id="info"><i data-i="info"></i><span>Data sources</span></button>
+</div></header>
+<main class="wrap">
+<div class="toolbar">
+<div>
+<h1><i data-i="pin"></i><label><span id="city">Shivajinagar</span><i data-i="down"></i><select id="place" aria-label="Choose Pune district location"></select></label></h1>
+<div class="subline"><span>Pune district, Maharashtra</span><b>·</b><span id="stamp" aria-live="polite">Fetching estimates…</span></div>
+</div>
+<div class="controls"><div class="seg" id="indices" aria-label="AQI scale"><button data-v="india" aria-pressed="true">India AQI</button><button data-v="us" aria-pressed="false">US AQI</button></div>
+<button class="square" id="refresh" aria-label="Refresh estimates" title="Refresh estimates"><i data-i="refresh"></i></button></div>
+</div>
+<div id="notice" role="status" hidden></div>
+<div id="loading" role="status"><div class="loader"></div>Loading air quality and weather…</div>
+<section id="overview" hidden>
+<div class="layout">
+<article id="hero">
+<div class="eyebrow"><span class="dot"></span>Current air quality <button class="question" aria-label="How AQI is calculated" data-info><i data-i="info"></i></button></div>
+<div class="value"><strong id="aqi"></strong><span id="category"></span></div>
+<div id="driver"></div>
+<div class="gauge"><div id="strip"></div><div id="ticks"></div></div>
+</article>
+<article id="weather">
+<h2>Weather now</h2>
+<div class="weather-main"><div id="sky"></div><strong id="temp"></strong><span id="condition"></span></div>
+<div class="weather-stats">
+<div><i data-i="drop"></i>Humidity<strong id="humidity"></strong></div>
+<div><i data-i="wind"></i>Wind<strong id="wind"></strong></div>
+<div><i data-i="rain"></i>Rain chance<strong id="rain"></strong></div>
+</div>
+</article>
+<article id="trend">
+<div class="row"><h2><label id="metric-label"><span id="metric-title">AQI trend</span><i data-i="down"></i><select id="metric" aria-label="Chart metric">
+<option value="aqi">AQI trend</option><option value="pm2_5">PM₂.₅ · µg/m³</option><option value="pm10">PM₁₀ · µg/m³</option><option value="temperature_2m">Temp · °C</option><option value="wind_speed_10m">Wind · km/h</option><option value="relative_humidity_2m">Humidity · %</option><option value="precipitation_probability">Rain · %</option>
+</select></label></h2><div id="ranges" class="seg small" aria-label="Forecast horizon">
+<button data-v="12">12h</button><button data-v="24" aria-pressed="true">24h</button><button data-v="48">48h</button><button data-v="72">72h</button></div></div>
+<div id="legend"><span>Past 24h</span><span>Provider forecast</span><span id="mlkey">ML forecast</span></div>
+<div id="plot" tabindex="0" role="group" aria-label="Hourly AQI chart. Use arrow keys to read each hour."></div>
+<div id="metrics"></div>
+</article>
+<article id="pollutants">
+<div class="row"><h2>Pollutants</h2><span class="muted">Past 24h</span></div>
+<div id="chem"></div>
+</article>
+</div>
+<div class="footnote"><i data-i="info"></i><span>Regional estimates from Open-Meteo and CAMS (~45 km grid). Nearby areas can share values. <button data-info>How it works</button></span></div>
+</section>
+<section id="locations" hidden>
+<article>
+<div class="row"><h2>Across Pune district</h2><select id="sorting" aria-label="Sort locations"><option value="lowest">Lowest AQI first</option><option value="highest">Highest AQI first</option><option value="name">Name A–Z</option></select></div>
+<p>Choose a location for its forecast. These estimates come from a ~45 km grid, so several areas may show the same AQI.</p>
+<div class="locgrid"><div id="map"><span>Loading map…</span></div><div id="comparison" hidden></div><div id="list"></div></div>
+</article>
+</section>
+<section id="hourly" hidden>
+<article><div class="row"><h2>Hourly data</h2><button id="download" class="action"><i data-i="download"></i>Export CSV</button></div>
+<p>Past 24 hours and next 72 hours in IST. ML forecasts cover the next 24 hours. Particle values use rolling 24-hour averages.</p>
+<div class="scroll"><table><thead id="columns"></thead><tbody id="rows"></tbody></table></div></article>
+</section>
+<footer><span>Pune Air &nbsp;·&nbsp; <a href="https://github.com/xt67/Pune-AQI-Monitor">GitHub ↗</a></span><span>Data by <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://atmosphere.copernicus.eu/">CAMS</a> &nbsp;·&nbsp; All times IST</span></footer>
+</main>
+<dialog id="details">
+<div class="row"><h2>About the data</h2><button id="close" class="square" aria-label="Close">×</button></div>
+<h3>Where the numbers come from</h3>
+<p><a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> supplies regional model estimates from the Copernicus Atmosphere Monitoring Service (CAMS). Its global grid is about 45 km wide. Use <a href="https://airquality.cpcb.gov.in/AQI_India/">CPCB</a> for official station measurements. Weather comes from <a href="https://open-meteo.com/en/docs">Open-Meteo Weather</a>.</p>
+<h3>Reading the scale</h3>
+<p>The India estimate uses the highest available sub-index from six pollutants, using <a href="https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf">CPCB breakpoints</a>. PM₂.₅, PM₁₀, NO₂ and SO₂ use complete 24-hour averages. O₃ and CO use eight hours. Lead and ammonia are excluded. Severe values display as 401+. US AQI comes directly from Open-Meteo.</p>
+<div id="bands"></div>
+<h3>Machine learning forecast</h3>
+<p>Ridge regression learns from up to 28 days of archived estimates. It predicts each of the next 24 hours using recent changes, AQI level and time of day. The comparison measures the average absolute error six hours ahead over up to 72 recent predictions. The baseline keeps AQI unchanged. Lower error is better. These scores measure agreement with regional estimates, not station accuracy.</p>
+<h3>Updates</h3>
+<p id="timeinfo"></p>
+<p>The dashboard checks every 15 minutes. District comparisons can be cached for 30 minutes. The global model usually updates twice daily. Missing values appear as dashes.</p>
+</dialog>
+</body></html>

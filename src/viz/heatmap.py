@@ -287,7 +287,7 @@ def create_representative_heatmaps(
 
 def get_heatmap_html(predictions: Dict[str, float], title: str = "Pune AQI") -> str:
     """
-    Get heatmap as HTML string for embedding in Streamlit.
+    Get heatmap as HTML string for embedding in a web page.
     
     Args:
         predictions: Dict mapping node_id to AQI values

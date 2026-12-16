@@ -133,41 +133,16 @@
 
 ---
 
-## Phase 5: Streamlit Demo & Documentation
+## Phase 5: Vercel dashboard and documentation
 
-**Goal:** Build and deploy complete 5-page Streamlit demo with full documentation.
+The production dashboard lives in [web/](../web/). Vercel builds the dashboard from master and serves the Python API in Mumbai.
 
-**Week:** Week 5
-
-### Requirements Covered
-- DEMO-01 to DEMO-08 (Streamlit Demo)
-- INFRA-02 to INFRA-06 (Infrastructure)
-
-### Deliverables
-1. Streamlit app with 5 pages:
-   - Page 1: Project Overview
-   - Page 2: Live AQI Forecaster
-   - Page 3: Pollution Heatmap
-   - Page 4: Model Comparison Dashboard
-   - Page 5: Technical Details
-2. Model caching with @st.cache_resource
-3. Error handling (no raw tracebacks)
-4. Deployment to Streamlit Cloud or HuggingFace Spaces
-5. README with setup, data, train, demo instructions
-6. All public functions have docstrings and type hints
-7. Architecture diagram and report figures
-
-### Success Criteria
-- [ ] `streamlit run app/streamlit_app.py` launches without error
-- [ ] All 5 pages render correctly
-- [ ] Inference latency ≤2 seconds
-- [ ] 20 consecutive predictions without crash
-- [ ] README includes all setup instructions
-- [ ] Live demo URL deployed and accessible
-- [ ] All report figures saved to outputs/report_figs/
-
-### Dependencies
-- Phase 4 (heatmap and plot visualizations)
+### Delivered
+- [x] Overview with regional air quality, pollutant histories and weather
+- [x] District map and sortable comparison for 18 locations
+- [x] Hourly data table and CSV export
+- [x] 24-hour ridge forecasts with a six-hour holdout evaluation
+- [x] [Live dashboard](https://pune-aqi-monitor.vercel.app) and local setup instructions
 
 ---
 
@@ -179,7 +154,7 @@
 | Phase 2: ARIMA & LSTM Models | 🔲 Pending | - | - |
 | Phase 3: ST-GNN & Full Evaluation | 🔲 Pending | - | - |
 | Phase 4: Geospatial Visualization | 🔲 Pending | - | - |
-| Phase 5: Streamlit Demo & Documentation | 🔲 Pending | - | - |
+| Phase 5: Vercel dashboard and documentation | ✅ Complete | 2026-12-16 | 2026-12-16 |
 
 **Legend:** 🔲 Pending | 📋 Planning Complete | 🔄 In Progress | ✅ Complete | ⚠️ Blocked
 
@@ -192,8 +167,8 @@
 | OpenAQ limited Pune data | Fall back to Kaggle dataset | 1 |
 | ST-GNN OOM on 6GB VRAM | Use AMP, reduce batch to 16, fallback to GRU+GCNConv | 3 |
 | torch_geometric_temporal install fails | Install from source or manual GRU+GCNConv | 3 |
-| Streamlit Cloud memory limit | Load only ST-GNN, use caching, record demo video | 5 |
+| Provider rate limits | Cache results at the Vercel edge and bound location requests | 5 |
 
 ---
 *Roadmap created: 2026-04-02*
-*Last updated: 2026-04-02 after initialization*
+*Last updated: 2026-12-16*

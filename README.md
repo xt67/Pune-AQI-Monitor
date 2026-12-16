@@ -1,8 +1,10 @@
 # Pune Air
 
-[Open the dashboard](https://pune-aqi-monitor.vercel.app) · [How the model works](web/lib/model.py)
+**[Open Pune Air on Vercel ↗](https://pune-aqi-monitor.vercel.app)** · [District map](https://pune-aqi-monitor.vercel.app/#locations) · [Production source](web/) · [Forecast model](web/lib/model.py)
 
 Compare regional air quality and weather across **18 locations in Pune district**. The production dashboard runs on Vercel with a Python API and a responsive browser interface. It uses the free, keyless Open-Meteo endpoints for non-commercial use.
+
+[![Pune Air dashboard with the Shivajinagar AQI trend, weather and pollutant estimates](docs/screenshots/pune-air.png)](https://pune-aqi-monitor.vercel.app)
 
 - **Overview** shows Indian or US AQI, six pollutant trends and the current weather. Open the chart title to switch to particles, temperature, humidity, rain chance or wind. Select a 12–72 hour outlook and use the arrow keys or touch the chart for hourly values.
 - **Locations** compares Pune, Pimpri-Chinchwad, Chikhali, Chakan, Lonavala, Baramati and other areas. Select a marker or list entry to open its forecast.
@@ -34,4 +36,6 @@ Open http://localhost:8080. The offline tests cover breakpoints, missing data, u
 
 For Vercel, import this repository with **web** as the root directory, framework **Other** and production branch **master**. The public folder contains the UI and the Python function serves `/api/air?place=shivajinagar` or `/api/air?place=all`. No secrets are required. Requests are restricted to known locations. Responses are cached at the edge for up to 15 minutes, or 30 minutes for district comparisons, ending at the hour. Open tabs check every 15 minutes. The provider's global model generally updates twice daily. [Open-Meteo terms and limits](https://open-meteo.com/en/pricing) apply.
 
-The original Streamlit and FastAPI code is preserved separately under app/. Its Python dependencies and research checkpoints are outside the Vercel project.
+## Repository layout
+
+Vercel deploys only [web/](web/) from `master`. The [browser dashboard](web/public/), [Python endpoint](web/api/air.py) and [forecast code](web/lib/) are all in this directory. The root `requirements.txt`, `app/api/`, `src/` and `tests/` support separate local research and FastAPI experiments.
